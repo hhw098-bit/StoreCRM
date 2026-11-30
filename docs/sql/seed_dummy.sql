@@ -1,0 +1,6 @@
+-- 2026-11-23: 기존 BCrypt/30명/단일 월 시드 대신 FakeDataInitializer를 사용합니다.
+-- dev 프로필에서 CRM_DEMO_ENABLED=true와 CRM_DEMO_PASSWORD를 설정 후 앱을 1회 실행하세요.
+-- 관리자 admin.demo@crm.local, 사장님 owner.demo@crm.local, 고객 50명과 6개월 거래 생성.
+-- 비밀번호는 현재 PasswordEncoder로 해시합니다. 생성 후 플래그를 끄세요.
+-- 기존 데이터는 삭제하거나 덮어쓰지 않습니다. 운영 환경에서는 생성하지 않습니다.
+-- 자세한 기준: docs/architecture/14_요구사항_통합_수정_20261123.md

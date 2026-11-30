@@ -1,0 +1,65 @@
+# Starter Java 클래스 파일 목록
+
+초기 Starter의 파일 목록을 보존한 이력입니다. 현재 클래스에는 업무 구현이 추가됐고 새 클래스도 있으므로 이 목록을 현재 전체 소스 목록이나 미구현 판정에 사용하지 않습니다. 현재 구조는 [패키지 문서](architecture/01_프로젝트_패키지_구조.md), 범위는 [통합 요구사항](architecture/14_요구사항_통합_수정_20261123.md)을 확인합니다.
+
+2026-11-24: CRM에서 사용하지 않는 이미지 업로드 엔티티와 빈 storage 클래스 4개는 제거했습니다.
+
+- `CrmApplication.java`
+- `admin/AdminViewController.java`
+- `analytics/AnalyticsRepository.java`
+- `analytics/AnalyticsService.java`
+- `analytics/DashboardViewController.java`
+- `analytics/ai/AiApiController.java`
+- `analytics/ai/AiMarketingService.java`
+- `analytics/ai/AiUnavailableException.java`
+- `analytics/ai/AiUsageLimiter.java`
+- `auth/LoginForm.java`
+- `auth/Member.java`
+- `auth/MemberApiController.java`
+- `auth/MemberRepository.java`
+- `auth/MemberService.java`
+- `auth/MemberSignupForm.java`
+- `auth/MemberViewController.java`
+- `auth/Role.java`
+- `auth/Store.java`
+- `auth/StoreApiController.java`
+- `auth/StoreForm.java`
+- `auth/StoreRepository.java`
+- `auth/StoreService.java`
+- `auth/StoreSettingsViewController.java`
+- `auth/security/CustomOAuth2UserService.java`
+- `auth/security/CustomUserDetails.java`
+- `auth/security/CustomUserDetailsService.java`
+- `auth/security/GlobalModelAdvice.java`
+- `auth/security/JwtAuthenticationFilter.java`
+- `auth/security/JwtTokenProvider.java`
+- `auth/security/LoginMember.java`
+- `auth/security/LoginMemberArgumentResolver.java`
+- `auth/security/OAuth2LoginSuccessHandler.java`
+- `auth/security/OAuthAttributes.java`
+- `auth/security/PasswordEncoderConfig.java`
+- `auth/security/SecurityConfig.java`
+- `common/ai/FreeModelGuard.java`
+- `common/config/DataInitializer.java`
+- `common/config/FakeDataInitializer.java`
+- `common/config/GlobalExceptionHandler.java`
+- `common/config/WebMvcConfig.java`
+- `common/dto/PageResponse.java`
+- `customer/Customer.java`
+- `customer/CustomerApiController.java`
+- `customer/CustomerForm.java`
+- `customer/CustomerRepository.java`
+- `customer/CustomerService.java`
+- `customer/CustomerViewController.java`
+- `home/HomeController.java`
+- `loyalty/coupon/Coupon.java`
+- `loyalty/coupon/CouponForm.java`
+- `loyalty/coupon/CouponRepository.java`
+- `loyalty/coupon/CouponService.java`
+- `loyalty/point/PointHistory.java`
+- `loyalty/point/PointHistoryRepository.java`
+- `loyalty/point/PointType.java`
+- `loyalty/visit/Visit.java`
+- `loyalty/visit/VisitForm.java`
+- `loyalty/visit/VisitRepository.java`
+- `loyalty/visit/VisitService.java`
