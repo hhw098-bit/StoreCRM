@@ -56,8 +56,18 @@ public class FakeDataInitializer implements ApplicationRunner {
                     month.minusMonths(5).atDay(1).atStartOfDay()));
             for (int offset = 5; offset >= 0; offset--) {
                 if (i % 5 == 0 && offset < 2) continue;
-                LocalDate date = month.minusMonths(offset).atDay(1 + i % 20);
-                if (date.isAfter(LocalDate.now(ZoneId.of("Asia/Seoul")))) continue;
+
+                // 월초 방문 데이터 누락 방지 (2026-12-01)
+                // 미래 방문 날짜를 현재 날짜로 조정하여 6개월 치 데이터를 확보한다.
+                LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+
+                LocalDate date = month.minusMonths(offset)
+                        .atDay(1 + i % 20);
+
+                // 이번 달은 현재 날짜까지만 방문일을 생성한다.
+                if (date.isAfter(today)) {
+                    date = today;
+                }
                 int amount = 5000 + i * 500;
                 Visit visit = visits.save(new Visit(customer, date.atTime(9 + i % 12, 0), amount, 0, "가상 메뉴"));
                 points.save(new PointHistory(customer, visit, PointType.EARN, amount / 20, visit.getVisitedAt()));
