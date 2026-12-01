@@ -117,7 +117,7 @@ public class PasswordResetService {
                     MimeMessageHelper helper =
                             new MimeMessageHelper(message, true,"UTF-8");
 
-                    helper.setFrom(senderEmail);
+                    helper.setFrom(senderEmail,"StoreCRM 관리자");
                     helper.setTo(destination);
                     helper.setSubject("[StoreCRM] 비밀번호 재설정 안내");
 
