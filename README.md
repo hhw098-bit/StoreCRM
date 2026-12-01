@@ -1,213 +1,580 @@
+
 # StoreCRM — 다중 매장 고객 관리 시스템
 
-소규모 매장의 사장님이 고객과 방문·매출 현황을 관리하고, 고객 분석을 마케팅에 활용하는 팀 프로젝트입니다.
-한 사장님이 여러 매장을 소유할 수 있으며, 로그인한 회원의 소유 매장을 기준으로 데이터를 조회하고 관리합니다.
+![Java](https://img.shields.io/badge/Java-25-ED8B00)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.0-6DB33F)
+![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1)
+![AWS](https://img.shields.io/badge/AWS-EC2-FF9900)
+![JUnit](https://img.shields.io/badge/JUnit-5-25A162)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI-2088FF)
+
+## 1. 프로젝트 소개
+
+StoreCRM은 소상공인이 고객 정보, 방문 기록, 매출, 포인트 및 쿠폰을
+통합적으로 관리하고 고객 분석 결과를 마케팅에 활용할 수 있도록
+개발한 다중 매장 고객 관리 시스템입니다.
+
+한 명의 사장님이 여러 매장을 관리할 수 있으며,
+로그인한 회원의 매장 소유권을 기준으로 데이터를 조회하고 관리합니다.
+
 플랫폼 관리자는 사장님 계정과 매장 연결 현황을 관리합니다.
 
-서비스 범위: **ADMIN 플랫폼 관리 / OWNER 다중 매장 CRM / 고객·방문·포인트·쿠폰·분석·AI**
+본 저장소는 최종 팀 프로젝트를 기반으로
+발표 이후 테스트 보강 및 오류 개선을 진행한 개인 포트폴리오 저장소입니다.
 
-이 문서는 현재 체크아웃된 코드 기준입니다. 다른 기능 브랜치의 작업은 통합 후 반영합니다.
+![StoreCRM 메인 대시보드](docs/images/dashboard.jpeg)
 
-## 배포 서비스
+## 2. 프로젝트 개요
 
-- 배포된 서비스 주소: [https://www.crm.n-e.kr/](https://www.crm.n-e.kr/)
-- 로그인: [로그인 화면](https://www.crm.n-e.kr/login)
-- 2026-11-27 main(`67f778b`)의 [CI](https://github.com/sm-k-dev/team1crm/actions/runs/45904615721)와 [CD](https://github.com/sm-k-dev/team1crm/actions/runs/45904615776)가 성공했습니다. 공개 HTTPS `/login`의 HTTP 200도 확인했습니다. CD의 서비스 실행 확인은 서버 내부 `/login` 응답을 검사하며, 로그인 이후 주요 업무 흐름은 별도로 확인합니다.
-
-## 주요 기능
-
-| 영역 | 현재 구현 내용 |
+| 항목 | 내용 |
 | --- | --- |
-| 인증 | 회원가입, 일반 로그인·로그아웃, JWT 로그인 API, Google OAuth2 로그인 연결 |
-| 사장님·매장 | 소유 매장 조회·선택·등록·수정, 본인 이름 수정, 이름 중복 검사 |
-| 고객 | 매장별 등록·상세·수정·삭제, 이름·전화번호 뒤 4자리 검색, 페이지 조회, 전화번호 마스킹 |
-| 홈 | 선택 매장의 현재 고객 수·오늘 방문·이번 달 매출 요약과 업무 화면 이동 |
-| ADMIN | 사장님 계정 등록·이름 수정, 매장 등록·수정·소유자 변경, 계정·매장 연결 및 월별 신규 등록 집계 |
-| 분석·AI | 기간별 매출·방문 지표, RFM 고객 등급, OpenRouter AI 마케팅 문구 생성 및 사용 횟수 제한 |
-| 개인정보 | 고객 소프트 삭제, 삭제 3개월 후 주요 정보 제거 배치, 매장 폐업 시 즉시 주요 정보 제거·과거 집계 보존 |
+| 프로젝트명 | StoreCRM |
+| 프로젝트 유형 | 최종 팀 프로젝트 |
+| 개발 기간 | 2026.10.28 ~ 2026.11.30 |
+| 개발 인원 | 5명 |
+| 개인 개선 기간 | 2026.11.30 ~ 2026.12.01 |
+| 담당 영역 | 회원 인증·인가, 회원 및 매장 관리 |
+| 개발 환경 | IntelliJ IDEA, MySQL Workbench, GitHub |
+| 배포 환경 | AWS EC2 |
 
-코드의 사장님 역할 enum은 `USER`이며 문서의 OWNER에 해당합니다. 관리자는 `ADMIN`입니다.
-Google 로그인 회원도 같은 `member` 테이블에서 관리합니다.
+- 팀 프로젝트 배포 주소: [StoreCRM](https://www.crm.n-e.kr/)
+- [원본 팀 프로젝트 저장소](https://github.com/sm-k-dev/team1crm)
+- [개인 개선 저장소](https://github.com/hhw098-bit/StoreCRM)
 
-### 고객 삭제와 매장 폐업
+※ 배포 주소는 팀 프로젝트 운영 서버이며,
+개인 저장소의 추가 개선 사항은 별도로 관리합니다.
 
-- 고객 삭제 시 `deleted_at`을 기록하고 고객 업무 조회에서 제외합니다. 달력 기준 3개월 경과 후 이름을 대체하고 전화번호·생일·메모 등 주요 정보를 제거합니다.
-- 매장 폐업 시 매장명은 유지하고 `closed_at`으로 상태를 표시합니다. 해당 매장 고객 주요 정보와 방문 메모 등을 즉시 정리합니다.
-- 고객·매장 ID와 거래 관계를 보존해 과거 방문·매출 집계를 유지합니다. 폐업 매장은 과거 통계를 조회할 수 있고 고객 관리·매장 정보 변경은 제한합니다.
-- 고객 ID와 거래가 남으므로 완전 익명화를 의미하지 않습니다. 로그·백업 등 별도 저장처는 추가 점검 대상입니다.
+## 3. 팀 구성 및 역할
 
-## 기술 구성
-
-| 구분 | 기술 |
-| --- | --- |
-| 언어·빌드 | Java 25, Gradle Wrapper |
-| 서버 | Spring Boot 4.0.0, Spring MVC |
-| 데이터 | Spring Data JPA, MySQL 8, Bean Validation |
-| 화면 | Thymeleaf, Bootstrap, HTML·CSS·JavaScript |
-| 인증·인가 | Spring Security, OAuth2 Client, JJWT |
-| AI | Spring AI 의존성, OpenRouter API 연동 |
-| 테스트 | JUnit 5, Mockito, Spring Boot Test, H2 |
-| 배포 관련 | GitHub Actions 설정, AWS EC2·S3 관련 설정 및 스크립트 |
-
-개발·운영 프로필 모두 MySQL과 Thymeleaf를 사용합니다.
-`templates/`는 동적 업무 화면, `static/`은 CSS·JavaScript 등 정적 자원입니다.
-`static/pages/`의 디자인 미리보기는 실제 업무 화면과 다를 수 있습니다.
-
-## 팀 구성
-
-| 담당 | 이름 | 주요 영역 |
+| 담당 | 이름 | 주요 역할 |
 | --- | --- | --- |
-| 팀장·B | 김순민 | 고객·ADMIN, 공통 UI·홈, 기능 통합 및 문서 |
-| 부팀장 | 배수환 | 인프라·보안·배포 |
-| A | 황현우 | 인증·회원·OWNER 매장 |
-| C | 이재준 | 방문·포인트·쿠폰 |
-| D | 한상희 | 분석·RFM·AI |
+| 팀장 | 김순민 | 고객 관리, ADMIN, 공통 UI, 기능 통합 |
+| 부팀장 | 배수환 | 인프라, 보안, AWS 배포 |
+| 팀원 A | **황현우 (본인)** | **인증·인가, 회원 및 매장 관리** |
+| 팀원 C | 이재준 | 방문, 포인트, 쿠폰 |
+| 팀원 D | 한상희 | 매출 분석, RFM, AI 마케팅 |
 
-## 로컬 실행
+## 4. 기술 스택
 
-### 1. 준비
-
-JDK 25와 MySQL 8을 준비하고 IDE·Gradle의 Java 설정을 맞춥니다.
-접속할 DB 이름과 계정 권한을 확인합니다. 기존 DB는 아래 마이그레이션 안내를 먼저 확인합니다.
-
-### 2. 환경변수
-
-IntelliJ 실행 설정 또는 실행 프로세스의 환경변수에 입력합니다.
-`.env.example`은 참고 파일이며 Spring Boot가 `.env`를 자동으로 읽는 구성은 아닙니다.
-
-| 변수 | 설명 |
+| 구분 | 사용 기술 |
 | --- | --- |
-| `SPRING_PROFILES_ACTIVE` | 로컬 개발은 `dev`. 미지정 시 기본값도 `dev` |
-| `SERVER_PORT` | 서버 포트. 예: `8082` |
-| `DB_URL` | 예: `jdbc:mysql://localhost:3306/crm?serverTimezone=Asia/Seoul&characterEncoding=UTF-8` |
-| `DB_USERNAME`, `DB_PASSWORD` | 선택한 DB에 접근 가능한 MySQL 계정·비밀번호 |
-| `JWT_SECRET` | 현재 구현은 UTF-8 바이트를 사용. 최소 32바이트 이상의 무작위 JWT 서명 키 |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google에서 함께 발급한 OAuth ID·Secret. 현재 공통 설정에서 참조하므로 실행 환경에 제공 |
-| `MAIL_USERNAME`, `MAIL_APP_PASSWORD` | 비밀번호 재설정 메일을 발송할 Gmail 계정·앱 비밀번호. 공통 설정에서 참조하므로 실행 환경에 제공 |
-| `APP_BASE_URL` | 재설정 링크의 서비스 주소. dev 기본 `http://localhost:8082`, prod는 필수 지정 |
-| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | AI 기능 사용 시 설정하는 키·모델 |
-| `CUSTOMER_PRIVACY_ENABLED` | 3개월 경과 고객 정보 제거 배치 활성화. 기본 `false` |
-| `CUSTOMER_PRIVACY_CRON` | 기본 `0 0 3 * * *`, 한국 시간 매일 03시 |
+| Language | Java 25 |
+| Backend | Spring Boot 4.0.0, Spring MVC |
+| Frontend | Thymeleaf, Bootstrap, HTML, CSS, JavaScript |
+| Database | MySQL 8, Spring Data JPA |
+| Security | Spring Security, Google OAuth2, JWT |
+| Password | Argon2, SHA-256 |
+| Email | JavaMailSender, Gmail SMTP |
+| AI | Spring AI, OpenRouter API |
+| Test | JUnit 5, Mockito, H2, Spring Boot Test |
+| Build | Gradle |
+| Infrastructure | AWS EC2, S3 관련 구성 |
+| CI/CD | GitHub Actions |
+| Collaboration | Git, GitHub |
 
-개발 프로필의 `DB_URL` 기본값은 로컬 `crm`입니다. EC2 등 다른 DB는 실제 DB 이름을 포함한 URL을 명시합니다.
-`dev`는 `ddl-auto=update`로 연결한 DB의 스키마 변경을 시도하므로 공유 DB는 팀 적용 절차를 따릅니다.
-Google OAuth Secret과 JWT 키는 용도가 다르므로 별도로 관리하고 실제 비밀값은 Git에 커밋하지 않습니다.
+## 5. 시스템 아키텍처
 
-로컬 Google 로그인의 기본 콜백 주소는 아래와 같습니다. Google Cloud에 등록한 리디렉션 URI와 실제 접속 주소·포트를 맞춥니다.
-
-```text
-http://localhost:8082/login/oauth2/code/google
+```mermaid
+flowchart TD
+    U["사용자 브라우저"] --> S["Spring Security"]
+    A["API Client"] --> S
+    S --> C["Spring MVC Controller"]
+    C --> SV["Service"]
+    SV --> R["Spring Data JPA"]
+    R --> DB[("MySQL")]
+    SV --> M["Gmail SMTP"]
+    SV --> AI["OpenRouter API"]
+    S --> G["Google OAuth2"]
+    GH["GitHub Actions"] --> EC2["AWS EC2"]
+    EC2 -. 서비스 호스팅 .-> S
 ```
 
-### 3. 시작
+팀 프로젝트에서는 GitHub Actions를 활용하여
+빌드·테스트 및 AWS 배포 환경을 구성했습니다.
 
-Windows PowerShell:
+개인 저장소에서는 CI를 유지하고,
+기존 팀 운영 서버에 영향을 주지 않도록 자동 배포(CD)는 비활성화했습니다.
+
+## 6. 주요 서비스 기능
+
+| 기능 | 상세 내용 |
+| --- | --- |
+| 회원 인증 | 회원가입, 일반 로그인, Google 로그인, 로그아웃 |
+| 비밀번호 재설정 | 이메일 기반 일회용 재설정 링크 발급 |
+| 매장 관리 | 다중 매장 등록, 선택, 수정, 소유권 검증 |
+| 고객 관리 | 고객 등록, 수정, 삭제, 검색, 페이징 |
+| 방문 관리 | 고객 방문 및 결제 기록 관리 |
+| 포인트·쿠폰 | 포인트 적립 및 쿠폰 관리 |
+| 매출 분석 | 기간별 매출 및 방문 현황 분석 |
+| RFM 분석 | 고객 이용 패턴을 기반으로 고객 등급 분류 |
+| AI 마케팅 | OpenRouter API 기반 마케팅 문구 생성 |
+| 플랫폼 관리 | 관리자 계정 및 매장 연결 관리 |
+| 개인정보 보호 | 전화번호 마스킹, 고객 정보 제거, 폐업 처리 |
+
+### 주요 서비스 화면
+
+![고객 등록 및 검색·관리](docs/images/customer.png)
+
+![매출 및 고객 분석 대시보드](docs/images/analytics.jpeg)
+
+## 7. 본인 담당 기능
+
+### 7-1. 회원가입 및 로그인
+
+- 일반 회원가입 및 로그인 처리
+- 이메일 및 닉네임 중복 검증
+- 공통 비밀번호 정책 적용
+- Argon2 기반 비밀번호 해싱 정책 연동
+- 로그인 상태에 따른 화면 접근 및 메뉴 제어
+
+<table>
+  <tr>
+    <th>로그인</th>
+    <th>회원가입 및 중복 검증</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/login.png" width="400"></td>
+    <td><img src="docs/images/signup.png" width="400"></td>
+  </tr>
+</table>
+
+### 7-2. Google OAuth2 로그인
+
+- Google 계정을 이용한 소셜 로그인 연동
+- Google 인증 회원과 일반 회원의 정보 관리
+- OAuth2 인증 성공 이후 로그인 상태 유지
+- Spring Security 인증 정보 기반 접근 제어
+
+### 7-3. JWT 인증
+
+- API 로그인 요청을 통한 JWT 발급
+- Authorization Bearer 헤더 기반 인증
+- JWT 유효성 검증 및 인증 정보 처리
+- 인증되지 않은 API 요청 접근 차단
+
+### 7-4. 이메일 기반 비밀번호 재설정
+
+- 이메일 정규화 및 일반 회원 확인
+- Google 전용 회원 재설정 대상 제외
+- SecureRandom을 활용한 일회용 토큰 생성
+- SHA-256 해시 형태로 토큰 저장
+- 30분 유효기간 및 5분 이내 재발급 제한
+- Gmail SMTP를 활용한 HTML 재설정 메일 발송
+- 비밀번호 변경 완료 후 기존 토큰 무효화
+
+### 7-5. 회원 및 매장 접근 제어
+
+- USER(매장 사장님), ADMIN(플랫폼 관리자) 권한 구분
+- 본인 소유 매장을 기준으로 접근 권한 확인
+- 다른 회원의 매장 접근 및 수정 차단
+- 매장 설정 및 소유권 검증 기능 연동
+
+## 8. 핵심 기능 구현
+
+### 8-1. 세션과 JWT 기반 인증 구조
+
+웹 화면과 API 요청의 인증 방식에 맞게
+Spring Security의 세션 및 JWT 인증을 구성했습니다.
+
+```mermaid
+flowchart TD
+    A["로그인 요청"] --> B{"요청 방식"}
+    B -->|"웹 화면"| C["일반 로그인 / Google OAuth2"]
+    B -->|"API"| D["POST /api/members/login"]
+    C --> E["세션 기반 인증"]
+    D --> F["JWT 발급"]
+    E --> G["회원 전용 화면"]
+    F --> H["Bearer Token"]
+    H --> I["GET /api/members/me"]
+```
+
+| 구분 | 인증 방식 |
+| --- | --- |
+| 웹 화면 | Session |
+| API 로그인 | JWT |
+| 소셜 로그인 | Google OAuth2 |
+
+최종 코드에서는 인증 경로에 따라
+STATELESS와 IF_REQUIRED 세션 정책을 구분하여 사용합니다.
+
+#### JWT 인증 검증 결과
+
+검증 환경: AWS EC2 팀 배포 서버
+검증일: 2026.12.01
+
+| 검증 항목 | HTTP 상태 | 결과 |
+| --- | --- | --- |
+| JWT 발급 | 200 OK | 정상 발급 |
+| 정상 JWT로 회원 조회 | 200 OK | 인증 성공 |
+| 변조 JWT로 회원 조회 | 401 Unauthorized | 접근 차단 |
+| JWT 없는 회원 조회 | 302 Redirect | 로그인 화면으로 이동 |
+
+미인증 API 요청에서 회원 정보 접근은 차단되지만,
+401 대신 302 응답이 반환되는 것을 확인했습니다.
+
+개인 프로젝트의 SecurityConfig에서 API 인증 실패
+응답을 분리하도록 수정했으며 컴파일 검증을 완료했습니다.
+실제 동작 검증 및 운영 반영은 추후 진행할 예정입니다.
+
+### 8-2. 비밀번호 재설정 토큰 보안
+
+비밀번호 재설정 링크에 사용되는 원본 토큰을
+DB에 그대로 저장하지 않고 SHA-256 해시 형태로 저장합니다.
+
+```java
+byte[] randomBytes = new byte[32];
+secureRandom.nextBytes(randomBytes);
+
+String rawToken = Base64.getUrlEncoder()
+        .withoutPadding()
+        .encodeToString(randomBytes);
+
+tokens.save(
+    new PasswordResetToken(
+        member,
+        sha256(rawToken),
+        now
+    )
+);
+```
+
+```mermaid
+flowchart TD
+    A["비밀번호 재설정 요청"] --> B["회원 및 재발급 조건 확인"]
+    B --> C["SecureRandom 토큰 생성"]
+    C --> D["SHA-256 해싱"]
+    D --> E[("토큰 해시 DB 저장")]
+    E --> F["트랜잭션 커밋"]
+    F --> G["원본 토큰이 포함된 이메일 발송"]
+    G --> H["사용자 재설정 요청"]
+    H --> I["토큰 형식·해시·만료·사용 여부 검증"]
+    I --> J["새 비밀번호 해싱 및 변경"]
+    J --> K["기존 재설정 토큰 무효화"]
+```
+
+토큰 생성 및 저장 단계에서 회원 단위 잠금을 사용하고,
+트랜잭션 커밋 이후 재설정 메일을 발송하도록 구성했습니다.
+
+![비밀번호 재설정 이메일](docs/images/password-reset-email.png)
+
+<!-- 새 비밀번호 입력 화면 삽입 -->
+
+### 8-3. 매장 소유권 검증
+
+다중 매장 서비스에서 다른 회원의 매장 ID를 이용한
+비인가 접근을 방지하기 위해 서버에서 매장 소유권을 확인합니다.
+
+| HTTP 상태 | 처리 기준 |
+| --- | --- |
+| 401 Unauthorized | 인증되지 않은 API 요청 |
+| 403 Forbidden | 다른 회원 소유 매장 수정 요청 |
+| 404 Not Found | 존재하지 않는 매장 수정 요청 |
+| 409 Conflict | 폐업 매장 수정 요청 |
+
+화면에서 접근 메뉴를 숨기는 것뿐만 아니라
+서버에서도 접근 권한과 매장 상태를 검증합니다.
+
+![매장 정보 및 설정 관리](docs/images/store-settings.png)
+
+## 9. 트러블슈팅
+
+### 9-1. Google 로그인 이후 인증 상태 유지 실패
+
+**문제**
+
+Google 로그인 인증은 성공했지만 회원 전용 화면에 접근할 때
+로그인하지 않은 사용자로 인식되는 문제가 발생했습니다.
+
+**원인**
+
+Spring Security의 세션 정책이 STATELESS로 설정되어
+웹 로그인 이후 인증 상태를 유지하는 방식과 충돌했습니다.
+
+**해결**
+
+웹 인증에 필요한 세션을 생성할 수 있도록
+세션 정책을 IF_REQUIRED로 변경하고 인증 흐름을 정비했습니다.
+
+```java
+// Before
+SessionCreationPolicy.STATELESS
+
+// After: 웹 인증 세션 정책
+SessionCreationPolicy.IF_REQUIRED
+```
+
+**결과**
+
+- Google 로그인 이후 인증 상태 유지
+- 회원 전용 기능 정상 접근
+- 로그인 상태에 따른 화면 메뉴 정상 표시
+
+최종 코드에서는 웹 인증과 API 인증의 요구사항에 따라
+세션 정책을 구분하여 적용했습니다.
+
+### 9-2. AWS 환경에서 비밀번호 재설정 메일 발송 실패
+
+**문제**
+
+로컬 환경에서는 비밀번호 재설정 메일이 정상 발송되었지만,
+AWS 배포 환경에서는 SMTP 인증 오류가 발생했습니다.
+
+**원인 분석**
+
+- 서버 로그에서 MailAuthenticationException 확인
+- 로컬 및 운영 환경의 SMTP 설정 비교
+- 운영 환경에 등록한 Gmail 앱 비밀번호의 입력 오류 확인
+
+**해결**
+
+AWS 서비스 실행 환경의 메일 인증 정보를 수정하고,
+서비스 재실행 후 메일 발송 여부를 확인했습니다.
+
+**결과**
+
+운영 환경에서도 비밀번호 재설정 메일이
+정상적으로 발송되는 것을 확인했습니다.
+
+이 과정에서 동일한 코드라도 실행 환경과 환경변수에 따라
+기능 동작에 차이가 발생할 수 있다는 점을 경험했습니다.
+
+## 10. 프로젝트 종료 후 개인 개선
+
+최종 프로젝트 발표 이후 받은 피드백을 바탕으로
+인증 및 매장 설정 영역의 테스트를 추가하고
+전체 회귀 테스트 과정에서 발견한 결함을 수정했습니다.
+
+### 10-1. 비밀번호 재설정 테스트 12개 추가
+
+파일: `PasswordResetServiceTest.java`
+
+JUnit 5와 Mockito를 활용하여 다음 항목을 검증했습니다.
+
+| 번호 | 검증 항목 |
+| --- | --- |
+| 1 | 정상적인 미사용 토큰 검증 |
+| 2 | 만료된 토큰 사용 차단 |
+| 3 | 이미 사용한 토큰 재사용 차단 |
+| 4 | 잘못된 토큰 형식 차단 |
+| 5 | 등록되지 않은 이메일 발급 차단 |
+| 6 | Google 전용 회원 발급 차단 |
+| 7 | 5분 이내 재발급 차단 |
+| 8 | SHA-256 토큰 해시 저장 형식 검증 |
+| 9 | 비밀번호 확인값 불일치 |
+| 10 | 비밀번호 정책 위반 |
+| 11 | 정상 비밀번호 변경 및 토큰 무효화 |
+| 12 | 만료된 토큰으로 비밀번호 변경 차단 |
+
+### 10-2. 매장 설정 테스트 6개 추가
+
+파일: `MySettingsTest.java`
+
+H2 데이터베이스와 JPA 테스트 환경을 활용하여
+권한 검증 및 데이터 변경 결과를 확인했습니다.
+
+| 번호 | 검증 항목 |
+| --- | --- |
+| 1 | 타인 매장 수정 실패 후 데이터 보존 |
+| 2 | 존재하지 않는 매장 수정 차단 |
+| 3 | 폐업 매장 수정 실패 후 데이터 보존 |
+| 4 | 매장 이름 앞뒤 공백 제거 |
+| 5 | 포인트 적립률 변경 |
+| 6 | 다른 매장 정보 보존 |
+
+`flush()`와 `clear()`를 활용하여 영속성 컨텍스트에
+남아 있는 객체뿐만 아니라 DB에 반영된 데이터를 다시 조회하고 검증했습니다.
+
+### 10-3. 월초 방문 데이터 누락 오류 수정
+
+**발견일:** 2026.12.01
+
+**문제**
+
+프로젝트 전체 테스트 실행 중
+FakeDataInitializerTest에서 테스트 실패가 발생했습니다.
+
+```text
+AssertionFailedError: expected: <6> but was: <5>
+```
+
+**원인**
+
+현재 월을 포함한 6개월의 시연용 방문 데이터를 생성해야 하지만,
+매월 1일에는 고객별 방문 제외 조건과 미래 날짜 제외 조건이 충돌하여
+이번 달 방문 데이터가 생성되지 않았습니다.
+
+**수정 전**
+
+```java
+LocalDate date = month.minusMonths(offset)
+        .atDay(1 + i % 20);
+
+if (date.isAfter(LocalDate.now(
+        ZoneId.of("Asia/Seoul")))) continue;
+```
+
+**수정 후**
+
+```java
+LocalDate today = LocalDate.now(
+        ZoneId.of("Asia/Seoul"));
+
+LocalDate date = month.minusMonths(offset)
+        .atDay(1 + i % 20);
+
+if (date.isAfter(today)) {
+    date = today;
+}
+```
+
+**결과**
+
+- 월초 방문 데이터 누락 문제 해결
+- 기존 테스트 기대값 6개월 유지
+- 실패했던 테스트 재실행 성공
+- 전체 회귀 테스트 실패 0개 확인
+
+해당 개선은 방문 날짜의 월초 경계 조건을 대상으로 하며,
+방문 시각 및 다른 날짜 경계 조건의 독립적인 검증은 추가 과제로 남겨두었습니다.
+
+[오류 수정 커밋](https://github.com/hhw098-bit/StoreCRM/commit/ed79caa)
+
+## 11. 테스트 검증 결과
+
+### 인증 및 매장 설정 테스트 개선
+
+| 검증 항목 | 개선 전 | 개선 후 |
+| --- | ---: | ---: |
+| 비밀번호 재설정 전용 테스트 | 0 | 12 |
+| 매장 설정 테스트 | 4 | 10 |
+| 기타 인증 테스트 | 40 | 40 |
+| 전체 인증 관련 테스트 | 44 | 62 |
+| 실패 | 0 | 0 |
+| 성공률 | 100% | 100% |
+
+**인증 관련 테스트 18개 추가 — 테스트 개수 40.9% 증가**
+
+![인증 및 매장 설정 테스트 62개 성공](docs/images/auth-test-result.png)
+
+### 프로젝트 전체 회귀 테스트
+
+검증일: 2026.12.01
+
+| 항목 | 오류 수정 전 | 오류 수정 후 |
+| --- | ---: | ---: |
+| 전체 테스트 | 426 | 426 |
+| 성공 | 416 | 417 |
+| 실패 | 1 | 0 |
+| 건너뜀 | 9 | 9 |
+
+- 실행된 테스트 성공률: 100%
+- GitHub Actions CI 검증 성공
+- MySQL 전용 검증 테스트 9개는 별도 실행 환경이 필요하여 제외
+
+![전체 회귀 테스트 검증 결과](docs/images/all-test-result.png)
+
+※ 테스트 성공률은 실행된 테스트 기준이며,
+코드 커버리지 또는 모든 운영 환경 검증 완료를 의미하지 않습니다.
+
+## 12. 프로젝트 구조
+
+```text
+src/main/java/com/team1/crm/
+  auth/              회원·인증·매장 관리
+  customer/          고객 관리·개인정보 처리
+  admin/             플랫폼 관리자
+  home/              매장 현황 요약
+  loyalty/           방문·포인트·쿠폰
+  analytics/         매출 분석·RFM·AI
+  common/            공통 설정·DTO
+  infrastructure/    인프라 관련 구성
+
+src/main/resources/
+  templates/         Thymeleaf 화면
+  static/            CSS·JavaScript
+
+src/test/            자동화 테스트
+docs/                설계·검증 문서
+deploy/              배포 설정
+```
+
+## 13. 로컬 실행 방법
+
+### 실행 환경
+
+- JDK 25
+- MySQL 8
+- Gradle Wrapper
+
+`.env.example` 및 환경설정 문서를 참고하여
+로컬 개발 환경에 필요한 환경변수를 설정합니다.
+
+실제 비밀키, DB 비밀번호 및 메일 앱 비밀번호는
+Git 저장소에 포함하지 않습니다.
+
+개발 프로필은 DB 스키마 변경을 시도할 수 있으므로
+공유 또는 운영 DB가 아닌 별도의 로컬 DB를 사용합니다.
+
+### Windows
 
 ```powershell
 .\gradlew.bat bootRun
 ```
 
-macOS / Linux:
+### macOS / Linux
 
 ```bash
 ./gradlew bootRun
 ```
 
-또는 IDE에서 `com.team1.crm.CrmApplication`을 실행합니다.
-`SERVER_PORT=8082` 기준 접속 주소는 `http://localhost:8082/`, 로그인 화면은 `/login`입니다.
-SQL 초기화는 자동 실행하지 않습니다. 시연 데이터는 dev에서 `CRM_DEMO_ENABLED=true`와 공통 비밀번호 정책을 만족하는 `CRM_DEMO_PASSWORD`를 설정한 뒤 한 번 실행해 생성합니다. 관리자 `admin.demo@crm.local`, 사장님 `owner.demo@crm.local`, 가상 고객 50명과 현재 월 포함 6개월 방문·적립 내역을 생성합니다. 생성 후 플래그는 끄세요. 기존 전용 사장님 계정이 있으면 건너뜁니다. [현재 요구사항·시연 데이터·RFM 기준](docs/architecture/14_요구사항_통합_수정_20261123.md)을 참고하세요.
-
-## DB 변경·운영 설정
-
-기존 DB는 현재 상태를 조회한 뒤 필요한 변경만 적용합니다. 이미 있는 컬럼에 `ADD COLUMN`을 다시 실행하면 중복 컬럼 오류가 발생합니다.
-
-| 안내 파일 | 확인 사항 |
-| --- | --- |
-| [고객 개인정보 처리](docs/sql/customer_privacy_migration.sql) | `deleted_at`, `anonymized_at`, `phone` NULL 허용 |
-| [다중 매장 소유](docs/sql/store_multi_owner_migration.sql) | `store.member_id` 단일 UNIQUE 제거, 일반 인덱스·외래키 유지 |
-| [매장 폐업](docs/sql/store_closure_migration.sql) | `store.closed_at` |
-| [방문 재전송 방지](docs/sql/visit_request_idempotency.sql) | 신규 `visit_request` 테이블·고객/키 UNIQUE·FK. 운영 코드 배포 전 적용 필요 |
-| [미사용 이미지 테이블 정리](docs/sql/remove_unused_image.sql) | 이미지 엔티티 제거 후, 선택 DB·행 수·외래키·트리거를 검사해 빈 테이블만 삭제 |
-
-비밀번호 재설정에는 `password_reset_tokens` 테이블도 필요합니다. 개발의 `update`와 운영의 사전 스키마 적용을 구분하고,
-토큰 해시·회원 외래키·생성/만료/사용 시각을 현재 엔티티와 대조합니다.
-
-운영은 `SPRING_PROFILES_ACTIVE=prod`와 `DB_URL` 등 환경변수를 지정합니다.
-`prod`는 `ddl-auto=validate`이므로 DB 스키마를 미리 준비해야 합니다.
-주요 업무 화면 Controller는 `@Profile({"dev", "prod"})`로 개발·운영 프로필에서 등록됩니다.
-개발 전용 `PreviewSecurityConfig`와 시연 데이터 초기화는 `dev`에만 적용됩니다. 운영에서는 실제 보안 설정과 DB·외부 연동을 확인합니다.
-
-3개월 경과 개인정보 제거 배치는 스키마·처리 대상 확인 후 명시적으로 활성화합니다.
-폐업 시 즉시 정보 제거는 배치 활성화 여부와 별개입니다.
-상세 설정: [환경설정 안내](docs/ENVIRONMENT_SETUP.md), [개발·운영 환경](docs/개발_운영_환경.md), [서비스 실행 설정](deploy/crm.service).
-
-## 테스트·빌드
-
-방문 등록에는 UUID `requestKey`가 필수입니다. 화면은 숨김 입력으로 전송하며, 외부 API는 새 방문에 새 키를 만들고 같은 방문 재시도에는 같은 키를 보냅니다. 같은 키·같은 내용은 최초 결과(201), 같은 키·다른 내용은 409입니다. 상세 계약은 [API 문서](docs/architecture/05_SaaS_API.md#방문-재전송-처리)를 확인하세요. 운영 반영 전에는 위 마이그레이션 표의 `visit_request` SQL을 적용하고 화면·서버·API 호출 측을 함께 갱신해야 합니다.
-
-Windows PowerShell:
+### 인증 관련 테스트 실행
 
 ```powershell
-.\gradlew.bat test
-.\gradlew.bat bootJar
+.\gradlew.bat test --tests "com.team1.crm.auth.*"
 ```
 
-macOS / Linux:
+### 전체 일반 테스트 실행
 
-```bash
-./gradlew test
-./gradlew bootJar
+```powershell
+$env:CRM_MYSQL_VERIFICATION = "false"
+.\gradlew.bat cleanTest test
 ```
 
-실행 JAR은 `build/libs/crm.jar`입니다. 동일한 환경변수를 제공한 상태에서 실행합니다.
+### 테스트 결과 확인
 
-```bash
-java -jar build/libs/crm.jar
+```powershell
+start .\build\reports\tests\test\index.html
 ```
 
-테스트는 입력 검증·전화번호 정규화·중복 검사, 매장 격리, 고객 삭제·정보 제거와 이력 보존,
-ADMIN 처리, 홈 집계, 폐업·본인 정보 수정, 역할별 화면 렌더링, AI 사용 제한 등을 다룹니다.
-H2 자동 테스트와 실제 MySQL·브라우저 검증은 범위가 다릅니다.
-결과는 `build/reports/tests/test/index.html`에서 확인합니다.
+## 14. 설계 및 기술 문서
 
-## 프로젝트 구조
+- [기존 팀 프로젝트 README](https://github.com/hhw098-bit/StoreCRM/blob/4eac132/README.md)
+- [환경설정 안내](docs/ENVIRONMENT_SETUP.md)
+- [개발·운영 환경](docs/개발_운영_환경.md)
+- [통합 요구사항](docs/architecture/14_요구사항_통합_수정_20261123.md)
+- [ERD](docs/architecture/04_SaaS_ERD.md)
+- [API 명세](docs/architecture/05_SaaS_API.md)
+- [본인 정보 및 매장 수정](docs/architecture/11_본인_정보와_매장_수정.md)
+- [JWT 테스트 요청 예제](docs/examples/jwt-test.http)
+- [배포 서비스 설정](deploy/crm.service)
 
-```text
-src/main/java/com/team1/crm/
-  auth/             회원·인증·매장·본인 정보
-  customer/         고객 CRUD·검색·개인정보 처리
-  admin/            플랫폼 계정·매장 관리·집계
-  home/             사장님 홈 요약
-  loyalty/          방문·포인트·쿠폰
-  analytics/        지표·RFM·AI
-  common/           공통 설정·DTO
-  infrastructure/   파일·이미지 관련 구성
-src/main/resources/
-  templates/        Thymeleaf 업무 화면
-  static/           정적 자원 및 디자인 참고 화면
-src/test/           자동 테스트
-docs/               설계·정책·검증 기록·SQL
-deploy/             배포 설정·스크립트
-```
+## 15. 프로젝트 회고
 
-개발용 요청 예제는 [JWT 로그인 요청](docs/examples/jwt-test.http), Google 로그인 점검은 [브라우저 Network 안내](docs/guides/google-oauth-network-guide.html), 분석 코드 해설 PDF는 `docs/guides/pdf/`에 있습니다.
+이번 프로젝트를 통해 기능이 정상적으로 동작하는 것과
+안전하게 동작하는 것은 다르다는 점을 경험했습니다.
 
-## 통합·검증이 남은 범위
+Spring Security의 인증 흐름과 세션 정책을 확인하고,
+JWT 인증, 비밀번호 재설정, 매장 소유권 검증을 구현하고
+정비하는 과정에서 웹 서비스의 보안 중요성을 체감했습니다.
 
-- 방문 재전송·동시 요청·쿠폰 및 포인트 롤백은 로컬 H2·MySQL에서 검증했습니다. 실제 운영 브라우저 화면 연동과 배포 후 검증은 남아 있습니다. [검증 기록](docs/verification/20261127_제출전_정리.md#계획-테스트-및-t29-후속-검증)을 참고하세요.
-- 공통 비밀번호 정책과 비밀번호 재설정·닉네임 중복 확인을 통합하고, ADMIN 생성 계정의 공통 정책·재설정 연동을 테스트했습니다. 실제 SMTP 수신·EC2 검증은 별도입니다. 아이디 찾기·가입 이메일 인증의 완료 여부는 추가 확인 대상입니다.
-- 승인·반려·정지·재활성화는 이번 최종 제출 범위에서 제외합니다(2026-11-26 팀장 확정). 매장 폐업과 소유권 기반 접근 제어는 구현 범위에 포함됩니다.
-- 운영 프로필, 실보안 필터·CSRF, 폐업과 신규 거래의 동시 처리, 배포 스모크 테스트를 별도로 확인합니다.
-- AI 결과는 외부 모델의 가용성·요청 제한에 영향을 받습니다.
+또한 프로젝트 종료 이후 피드백을 반영하여 테스트를 보강하고,
+전체 회귀 테스트 과정에서 발견한 날짜 경계 조건 오류를
+직접 분석하고 개선했습니다.
 
-## 설계·검증 문서
+이를 통해 단순히 기능을 구현하는 데 그치지 않고
+코드의 동작 원리와 예외 상황, 데이터 안정성까지
+고려하는 개발 역량을 키울 수 있었습니다.
 
-- [현재 통합 요구사항](docs/architecture/14_요구사항_통합_수정_20261123.md) / [현재 ERD](docs/architecture/04_SaaS_ERD.md) / [현재 API](docs/architecture/05_SaaS_API.md)
-- [초기 설계 보존본](docs/architecture/00_SaaS_공식설계_v1.md): 현재 적용되지 않는 승인·정지 등 과거 구상 포함
-- [고객 삭제 정책·수동 검증](docs/architecture/07_고객_삭제_정책.md)
-- [ADMIN 관리 검증](docs/architecture/08_ADMIN_매장_관리_검증.md) / [홈 집계](docs/architecture/09_홈_요약_연동.md)
-- [폐업 정책·검증](docs/architecture/10_매장_폐업_정책.md) / [본인 정보·매장 수정](docs/architecture/11_본인_정보와_매장_수정.md)
-- [Git 커밋 규칙 초안](docs/team-proposals/common/04_GIT_커밋_규칙.md)
-- [ADMIN 공통 인증 정책 연동](docs/architecture/13_ADMIN_공통_인증_연동.md)
-
-설계의 목표 범위와 실제 구현·검증 범위는 구분합니다. 과거 Starter·Reference 문서에는 초기 설명이 남아 있을 수 있습니다.
+앞으로도 사용자의 관점에서 서비스를 고민하고,
+문제의 원인을 이해하며 지속적으로 개선하는 개발자로 성장하고자 합니다.
