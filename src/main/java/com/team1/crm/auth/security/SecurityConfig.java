@@ -11,6 +11,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -123,6 +124,16 @@ public class SecurityConfig {
                 // 세션이 필요한 경우에만 생성
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                )
+                // [2026-12-01]
+                // 미인증 API 요청은 로그인 페이지로 이동하지 않고
+                // 401 Unauthorized 응답을 반환한다.
+                .exceptionHandling(exception -> exception
+                        .defaultAuthenticationEntryPointFor(
+                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                                PathPatternRequestMatcher.withDefaults()
+                                        .matcher("/api/**")
+                        )
                 )
 
                 // URL별 접근 권한 설정
