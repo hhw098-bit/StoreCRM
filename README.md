@@ -114,9 +114,11 @@ flowchart TD
 
 ### 주요 서비스 화면
 
-![고객 등록 및 검색·관리](docs/images/customer.png)
+![매장 정보 및 설정 관리](docs/images/store-settings.png)
 
 ![매출 및 고객 분석 대시보드](docs/images/analytics.jpeg)
+
+![고객 등록 및 검색·관리](docs/images/customer.png)
 
 ## 7. 본인 담당 기능
 
@@ -258,8 +260,6 @@ flowchart TD
 
 ![비밀번호 재설정 이메일](docs/images/password-reset-email.png)
 
-<!-- 새 비밀번호 입력 화면 삽입 -->
-
 ### 8-3. 매장 소유권 검증
 
 다중 매장 서비스에서 다른 회원의 매장 ID를 이용한
@@ -274,8 +274,6 @@ flowchart TD
 
 화면에서 접근 메뉴를 숨기는 것뿐만 아니라
 서버에서도 접근 권한과 매장 상태를 검증합니다.
-
-![매장 정보 및 설정 관리](docs/images/store-settings.png)
 
 ## 9. 트러블슈팅
 
