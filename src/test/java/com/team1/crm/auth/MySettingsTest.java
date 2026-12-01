@@ -77,6 +77,178 @@ class MySettingsTest {
                 () -> service.updateStore(owner.getId(), store.getId(), form("폐업 수정"))).getStatusCode().value());
     }
 
+    // 2026-11-30 추가 검증 TEST ①~
+    // ① 타인 매장 수정 실패 후 데이터 보존
+    @Test
+    @DisplayName("타인 매장 수정 요청은 403으로 차단하고 기존 정보를 보존한다")
+    void unauthorizedStoreUpdatePreservesData() {
+
+        var owner = member("originalOwner");
+        var other = member("unauthorizedOwner");
+        var target = store(owner, "기존 매장");
+
+        var storeId = target.getId();
+        var ownerId = owner.getId();
+
+        assertEquals(403, assertThrows(
+                ResponseStatusException.class,
+                () -> service.updateStore(
+                        other.getId(),
+                        storeId,
+                        form("변경 시도")
+                )
+        ).getStatusCode().value());
+
+        em.flush();
+        em.clear();
+
+        var saved = em.find(Store.class, storeId);
+
+        assertEquals("기존 매장", saved.getName());
+        assertEquals(5, saved.getPointRate());
+        assertEquals(ownerId, saved.getOwner().getId());
+    }
+
+    // ② 존재하지 않는 매장 수정
+    @Test
+    @DisplayName("존재하지 않는 매장을 수정하면 404로 차단한다")
+    void nonexistentStoreUpdateIsRejected() {
+
+        var owner = member("missingStoreOwner");
+
+        Long nonexistentStoreId = Long.MAX_VALUE;
+
+        assertEquals(404, assertThrows(
+                ResponseStatusException.class,
+                () -> service.updateStore(
+                        owner.getId(),
+                        nonexistentStoreId,
+                        form("존재하지 않는 매장")
+                )
+        ).getStatusCode().value());
+    }
+
+    // ③ 폐업 매장 수정 실패 후 데이터 보존
+    @Test
+    @DisplayName("폐업 매장 수정 요청은 409로 차단하고 기존 정보를 보존한다")
+    void closedStoreUpdatePreservesData() {
+
+        var owner = member("closedOwner");
+        var target = store(owner, "폐업 매장");
+
+        var storeId = target.getId();
+
+        target.close(java.time.LocalDateTime.now());
+        em.flush();
+
+        assertEquals(409, assertThrows(
+                ResponseStatusException.class,
+                () -> service.updateStore(
+                        owner.getId(),
+                        storeId,
+                        form("폐업 매장 변경 시도")
+                )
+        ).getStatusCode().value());
+
+        em.flush();
+        em.clear();
+
+        var saved = em.find(Store.class, storeId);
+
+        assertEquals("폐업 매장", saved.getName());
+        assertEquals(5, saved.getPointRate());
+    }
+
+    // ④ 매장 이름 앞뒤 공백 제거
+    @Test
+    @DisplayName("매장 이름의 앞뒤 공백을 제거하여 저장한다")
+    void storeNameWhitespaceIsRemoved() {
+
+        var owner = member("whitespaceOwner");
+        var target = store(owner, "기존 매장");
+
+        var storeId = target.getId();
+
+        var updateForm = form("  새로운 매장  ");
+
+        service.updateStore(
+                owner.getId(),
+                storeId,
+                updateForm
+        );
+
+        em.flush();
+        em.clear();
+
+        var saved = em.find(Store.class, storeId);
+
+        assertEquals("새로운 매장", saved.getName());
+        assertEquals(owner.getId(), saved.getOwner().getId());
+    }
+
+    // ⑤ 포인트 적립률 변경
+    @Test
+    @DisplayName("본인 매장의 포인트 적립률을 정상적으로 변경한다")
+    void updatesStorePointRate() {
+
+        var owner = member("pointOwner");
+        var target = store(owner, "포인트 매장");
+
+        var storeId = target.getId();
+
+        var updateForm = form("포인트 매장");
+        updateForm.setPointRate(3);
+
+        service.updateStore(
+                owner.getId(),
+                storeId,
+                updateForm
+        );
+
+        em.flush();
+        em.clear();
+
+        var saved = em.find(Store.class, storeId);
+
+        assertEquals(3, saved.getPointRate());
+        assertEquals("포인트 매장", saved.getName());
+        assertEquals(owner.getId(), saved.getOwner().getId());
+    }
+
+    // ⑥ 다른 매장 정보 보존
+    @Test
+    @DisplayName("특정 매장을 수정해도 다른 매장 정보는 변경되지 않는다")
+    void updatingStoreDoesNotAffectOtherStores() {
+
+        var owner = member("multiStoreOwner");
+
+        var first = store(owner, "첫 번째 매장");
+        var second = store(owner, "두 번째 매장");
+
+        var firstId = first.getId();
+        var secondId = second.getId();
+
+        service.updateStore(
+                owner.getId(),
+                firstId,
+                form("변경된 첫 번째 매장")
+        );
+
+        em.flush();
+        em.clear();
+
+        var savedFirst = em.find(Store.class, firstId);
+        var savedSecond = em.find(Store.class, secondId);
+
+        assertEquals("변경된 첫 번째 매장", savedFirst.getName());
+        assertEquals(10, savedFirst.getPointRate());
+
+        assertEquals("두 번째 매장", savedSecond.getName());
+        assertEquals(5, savedSecond.getPointRate());
+    }
+
+
+
     /** 테스트 계정을 저장한다. 작성자: 김순민 / 작성일: 2026-11-12 */
     private Member member(String name) { var member = new Member(name + "@test.invalid", "unchanged-hash", name, Role.USER); em.persist(member); return member; }
     /** 테스트 매장을 저장한다. 작성자: 김순민 / 작성일: 2026-11-12 */
